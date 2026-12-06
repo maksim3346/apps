@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Мої програми">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>Мої програми</title>
+<style>
+body{margin:0;min-height:100vh;background:#0C0F16;color:#F4F1EA;font:16px/1.4 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 28px) 20px 40px;box-sizing:border-box}
+h1{font-size:30px;margin:0 0 6px}p{color:#B9C2D3;margin:0 0 24px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px}
+.t{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:20px;background:#151B2B;border:1px solid rgba(255,255,255,.1);color:inherit;text-decoration:none}
+.t img{width:64px;height:64px;border-radius:15px}.t b{font-size:18px}.t span{font-size:13px;color:#B9C2D3}
+.h{margin-top:28px;max-width:520px;font-size:14px;color:#7F8AA3}
+</style></head><body>
+<h1>Мої програми</h1><p>Відкрий програму, потім «Поділитися» → «На початковий екран».</p>
+<div class="g">
+<a class="t" href="hop/"><img src="hop/icon.png" alt=""><b>Хоп-Хоп</b><span>Аркада на один дотик</span></a>
+<a class="t" href="kubiks/"><img src="kubiks/icon.png" alt=""><b>Кубикс</b><span>Головоломка з блоками</span></a>
+<a class="t" href="calc/"><img src="calc/icon.png" alt=""><b>Калькулятор</b><span>Калькулятор і конвертер</span></a>
+<a class="t" href="motory/"><img src="motory/icon.png" alt=""><b>Мотори</b><span>22 мотори, звук наживо</span></a>
+</div>
+<p class="h">Після першого відкриття програми працюють і без інтернету.</p>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
+</body></html>

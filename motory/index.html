@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Звуки моторів</title>
+<style>
+:root{
+  --bg: radial-gradient(1200px 800px at 15% 0%, #1d2a4a 0%, transparent 60%), linear-gradient(160deg,#0b1020,#121829 60%,#0a0d16);
+  --card: rgba(16,20,32,.62); --card2: rgba(255,255,255,.06); --line: rgba(255,255,255,.10);
+  --tx: #eef2f8; --tx2: #a9b3c6; --ac: #ff7a1a; --ac2: #ffb347; --ok:#4fd18b; --red:#ff4d4d;
+  --r: 18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;color:var(--tx);background:var(--bg);background-attachment:fixed;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:background .4s}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.wrap{max-width:1240px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;gap:12px;padding:6px 4px 14px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--ac),#ff3d3d);display:grid;place-items:center;box-shadow:0 6px 20px rgba(255,100,30,.35)}
+header h1{font-size:22px;margin:0;letter-spacing:.2px}
+header p{margin:2px 0 0;color:var(--tx2);font-size:13px}
+header .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);transition:background .15s,transform .1s}
+.btn:hover{background:rgba(255,255,255,.11)}
+.btn:active{transform:scale(.97)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+.side{display:flex;flex-direction:column;gap:14px;position:sticky;top:14px}
+.list{padding:12px}
+.tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:12px;margin-bottom:10px}
+.tabs button{flex:1;padding:9px 6px;border-radius:9px;font-size:13.5px;color:var(--tx2);font-weight:600}
+.tabs button.on{background:var(--ac);color:#1a0d00}
+.engines{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 330px);overflow:auto;padding-right:2px}
+.eng{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;text-align:left;border:1px solid transparent;width:100%}
+.eng:hover{background:rgba(255,255,255,.06)}
+.eng.on{background:rgba(255,122,26,.14);border-color:rgba(255,122,26,.55)}
+.eng svg{flex:none;width:44px;height:34px}
+.eng b{display:block;font-size:14.5px;font-weight:600}
+.eng small{color:var(--tx2);font-size:12px}
+.player{padding:18px}
+.ph{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ph h2{margin:0;font-size:26px;line-height:1.15}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:12px;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--tx2);border:1px solid var(--line)}
+.tag.ac{color:var(--ac2);border-color:rgba(255,160,60,.4)}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:14px}
+.schem{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:6px;position:relative}
+.schem svg{width:100%;height:auto;display:block}
+.schem .note{position:absolute;right:10px;top:7px;font-size:11px;color:var(--tx2)}
+.desc{color:#d5dbe7;font-size:14.5px;line-height:1.55;margin:12px 2px 0}
+.seg{display:flex;background:rgba(0,0,0,.28);border-radius:12px;padding:4px;gap:4px;border:1px solid var(--line)}
+.seg button{flex:1;padding:9px 4px;border-radius:9px;font-size:13px;font-weight:600;color:var(--tx2);line-height:1.15}
+.seg button small{display:block;font-weight:400;font-size:10.5px;opacity:.8}
+.seg button.on{background:#fff;color:#111}
+.ctrl{display:flex;flex-direction:column;gap:14px}
+.tachrow{display:flex;align-items:center;gap:14px}
+.tach{width:170px;flex:none}
+.tach svg{width:100%;display:block}
+.play{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#ff4b2b);display:grid;place-items:center;box-shadow:0 10px 30px rgba(255,90,30,.45);transition:transform .12s;flex:none}
+.play:active{transform:scale(.94)}
+.play.on{background:linear-gradient(135deg,#3a4256,#252b3a);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.lbl{font-size:12px;color:var(--tx2);margin-bottom:6px;display:flex;justify-content:space-between}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:30px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--ac) var(--p,0%),rgba(255,255,255,.14) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;margin-top:-8px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:rgba(255,255,255,.14)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:var(--ac)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
+.quick{display:flex;gap:6px}
+.quick button{flex:1;padding:8px 4px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13px}
+.quick button.on{border-color:var(--ac);color:var(--ac2)}
+.gas{width:100%;padding:18px;border-radius:16px;font-size:18px;font-weight:800;letter-spacing:1px;background:linear-gradient(180deg,#2c3346,#1b2030);border:1px solid var(--line);
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.35);user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .08s}
+.gas.on{background:linear-gradient(180deg,#ff8a2a,#e8431c);color:#fff;transform:translateY(2px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.35),0 0 30px rgba(255,90,30,.45)}
+.gas small{display:block;font-weight:400;font-size:11px;letter-spacing:0;opacity:.7}
+.vol{display:flex;align-items:center;gap:10px}
+.boost{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.boost i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fb8ff,#a25bff)}
+.gbox{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;padding:10px}
+.gears{display:flex;flex-wrap:wrap;gap:5px}
+.gears button{flex:1 0 34px;padding:8px 0;border-radius:9px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:14px}
+.gears button.on{background:var(--ac);color:#1a0d00;border-color:var(--ac)}
+.gears button.rv{color:#ff8b8b}.gears button.rv.on{background:#ff4d4d;color:#fff;border-color:#ff4d4d}
+.gears button.nt{color:var(--ok)}.gears button.nt.on{background:var(--ok);color:#06210f}
+.shift{display:flex;align-items:center;gap:8px;margin-top:8px}
+.shift button{flex:1;padding:11px 0;border-radius:11px;background:linear-gradient(180deg,#2c3346,#1b2030);border:1px solid var(--line);font-weight:700}
+.shift button:active{transform:translateY(1px)}
+.gcur{width:54px;height:44px;border-radius:11px;display:grid;place-items:center;font-size:26px;font-weight:900;background:#0d1018;border:1px solid var(--line);color:var(--ac2)}
+.gcur.rv{color:#ff6b6b}.gcur.nt{color:var(--ok)}
+.timer{padding:14px}
+.timer h3,.list h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.chips button{padding:10px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-weight:600;font-size:14px}
+.chips button:hover{border-color:var(--ac)}
+.custom{display:flex;gap:6px;margin-top:8px}
+.custom input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);outline:none}
+.custom input:focus{border-color:var(--ac)}
+.tstat{display:none;align-items:center;gap:14px;margin-top:12px;padding:10px;border-radius:12px;background:rgba(255,122,26,.10);border:1px solid rgba(255,122,26,.35)}
+.tstat.show{display:flex}
+.ring{width:58px;height:58px;flex:none}
+.tstat .big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.tstat .sm{font-size:12px;color:var(--tx2)}
+.tstat .acts{margin-left:auto;display:flex;flex-direction:column;gap:6px}
+.tstat .acts button{padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:12.5px}
+.hint{font-size:12px;color:var(--tx2);margin-top:8px;line-height:1.4}
+/* background panel */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.show{display:flex}
+.sheet{width:min(560px,100%);margin:0 0 0;padding:18px;border-radius:22px 22px 0 0;background:rgba(18,22,34,.96);border:1px solid var(--line);padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:22px}}
+.sheet h3{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.th{height:70px;border-radius:12px;border:2px solid transparent;position:relative;overflow:hidden}
+.th span{position:absolute;left:8px;bottom:6px;font-size:12px;font-weight:600;text-shadow:0 1px 3px #000}
+.th.on{border-color:#fff}
+.own{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.own input[type=color]{width:46px;height:38px;border:0;border-radius:8px;background:none;padding:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;background:#fff;color:#111;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;transition:.3s;z-index:30;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.cy .fl{fill:#ff8a2a;opacity:0}
+.kbd{font-size:11px;opacity:.6}
+/* phones / tablets */
+@media(max-width:920px){
+  .grid{grid-template-columns:1fr}
+  .side{position:static;display:contents}
+  .list{order:1}.player{order:2}.timer{order:3}
+  .list,.player,.timer{min-width:0;width:100%}
+  .grid{display:flex;flex-direction:column}
+  .engines{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:6px;scroll-snap-type:x proximity}
+  .eng{flex-direction:column;align-items:flex-start;min-width:130px;width:auto;background:rgba(255,255,255,.04);scroll-snap-align:start}
+  .eng svg{width:40px;height:30px}
+  .cols{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .wrap{padding:10px}
+  header h1{font-size:19px}
+  .ph h2{font-size:22px}
+  .player{padding:14px}
+  .tach{width:140px}
+  .play{width:74px;height:74px}
+}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мотори">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2l2-4h5l2 2h3l2 3h2v4h-2l-1 2H8l-2-3H3z"/><circle cx="10" cy="13" r="1.5"/></svg></div>
+    <div><h1>Звуки моторів</h1><p>Синтез звуку в реальному часі · за порядком роботи циліндрів</p></div>
+    <div class="sp"></div>
+    <button class="btn" id="bgBtn" title="Фон"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>Фон</span></button>
+  </header>
+
+  <div class="grid">
+    <div class="side">
+      <section class="card list">
+        <div class="tabs" id="tabs">
+          <button data-cat="car" class="on">Авто</button>
+          <button data-cat="moto">Мото</button>
+          <button data-cat="other">Інше</button>
+        </div>
+        <div class="engines" id="engines"></div>
+      </section>
+      <section class="card timer">
+        <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Таймер сну</h3>
+        <div class="chips" id="chips">
+          <button data-m="5">5 хв</button><button data-m="15">15 хв</button><button data-m="30">30 хв</button><button data-m="60">60 хв</button>
+        </div>
+        <div class="custom">
+          <input id="tmin" type="number" min="1" max="720" step="1" inputmode="numeric" placeholder="Свій час, хв">
+          <button class="btn" id="tgo">Старт</button>
+        </div>
+        <div class="tstat" id="tstat">
+          <svg class="ring" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle id="tring" cx="30" cy="30" r="25" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="0" transform="rotate(-90 30 30)"/></svg>
+          <div><div class="big" id="tleft">00:00</div><div class="sm" id="tsub">до вимкнення звуку</div></div>
+          <div class="acts"><button id="tplus">+5 хв</button><button id="tcancel">Скасувати</button></div>
+        </div>
+        <div class="hint">Наприкінці звук плавно затихає і вимикається сам.</div>
+      </section>
+    </div>
+
+    <section class="card player">
+      <div class="ph">
+        <div style="flex:1;min-width:200px">
+          <h2 id="eName">—</h2>
+          <div class="tags" id="eTags"></div>
+        </div>
+      </div>
+      <div class="cols">
+        <div>
+          <div class="schem"><div id="schem"></div><div class="note">спалахи сповільнено</div></div>
+          <p class="desc" id="eDesc"></p>
+        </div>
+        <div class="ctrl">
+          <div class="seg" id="variants">
+            <button data-v="na">Атмосферний<small>без наддуву</small></button>
+            <button data-v="turbo">Турбо<small>свист + «пшик»</small></button>
+            <button data-v="sc">Нагнітач<small>виття компресора</small></button>
+          </div>
+          <div class="tachrow">
+            <div class="tach"><svg id="tach" viewBox="0 0 200 170"></svg></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px">
+              <button class="play" id="play" aria-label="Увімкнути звук"><svg id="playIco" width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+              <div style="width:100%"><div class="lbl"><span>Наддув</span><span id="boostTxt">—</span></div><div class="boost"><i id="boostBar"></i></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl"><span id="rpmLbl">Оберти (задані)</span><span id="rpmSet">—</span></div>
+            <input type="range" id="rpm" min="0" max="1000" value="0">
+            <div class="quick" id="quick"><button data-q="0">Холості</button><button data-q="0.45">Середні</button><button data-q="1">Відсічка</button></div>
+          </div>
+          <div class="gbox" id="gbox">
+            <div class="lbl"><span id="gbName">Коробка передач</span><span id="spd">0 км/год</span></div>
+            <div class="gears" id="gears"></div>
+            <div class="shift"><button id="gDown" title="Нижче (← або Q)">▼ Нижче</button><div class="gcur" id="gCur">N</div><button id="gUp" title="Вище (→ або E)">Вище ▲</button></div>
+          </div>
+          <div class="hint" id="noGb" style="display:none;margin:0">Коробки передач немає: гвинт сидить прямо на валу мотора.</div>
+          <button class="gas" id="gas">ГАЗ<small>тримай · пробіл · передачі ← →</small></button>
+          <div class="vol">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+            <input type="range" id="vol" min="0" max="100" value="70">
+            <span id="volTxt" style="width:38px;text-align:right;font-size:13px;color:var(--tx2)">70%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="ov" id="ov">
+  <div class="sheet">
+    <h3>Фон <button class="btn" id="ovClose">Готово</button></h3>
+    <div class="themes" id="themes"></div>
+    <div class="own"><input type="color" id="ownColor" value="#2a4d8f"><div><b>Свій колір</b><div class="hint" style="margin:2px 0 0">Обери будь-який — з нього зробимо градієнт</div></div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ===================== Синтезатор (працює в AudioWorklet) ===================== -->
+<script type="text/plain" id="dsp">
+class BQ{
+  constructor(){this.b0=1;this.b1=0;this.b2=0;this.a1=0;this.a2=0;this.z1=0;this.z2=0;}
+  set(t,f,q,sr){
+    f=Math.max(10,Math.min(f,sr*0.45));
+    const w=2*Math.PI*f/sr,c=Math.cos(w),s=Math.sin(w),al=s/(2*q),a0=1+al;let b0,b1,b2;
+    if(t==='bp'){b0=al;b1=0;b2=-al;}else if(t==='lp'){b0=(1-c)/2;b1=1-c;b2=b0;}else{b0=(1+c)/2;b1=-(1+c);b2=b0;}
+    this.b0=b0/a0;this.b1=b1/a0;this.b2=b2/a0;this.a1=-2*c/a0;this.a2=(1-al)/a0;
+  }
+  run(x){const y=this.b0*x+this.z1;this.z1=this.b1*x-this.a1*y+this.z2;this.z2=this.b2*x-this.a2*y;return y;}
+}
+// Модель: колінвал крутиться, кожен циліндр у свій кут (порядок роботи) дає імпульс тиску у випуск.
+// Імпульси йдуть по колекторах (затримка, ряд) у резонатори труби (смуги + гребінчастий фільтр) і глушник.
+class EngineDSP{
+  constructor(sr){
+    this.sr=sr;this.cfg=null;this.rpm=800;this.target=0;this.gas=false;this.variant='na';
+    this.thr=0.15;this.thrCmd=0.15;this.prevCmd=0;this.phase=0;this.ni=0;this.nextAng=0;this.limiter=false;
+    this.boost=0;this.bovA=0;this.bovE1=0;this.bovE2=0;this.bk1=0;this.bk2=0;this.lpk=0.3;this.cyl=[];
+    this.banks=[this.mkBank(),this.mkBank()];
+    this.fClk=new BQ();this.fInt=new BQ();this.fT=new BQ();this.fBov=new BQ();this.fBov2=new BQ();this.fProp=new BQ();this.fW=new BQ();
+    this.fBov.set('bp',2400,0.9,sr);this.fBov2.set('hp',900,0.7,sr);this.fProp.set('bp',380,0.6,sr);this.fW.set('bp',300,2.2,sr);
+    this.wEnv=0;this.tPh=0;this.sPh=0;this.pPh=0;
+    // коробка передач і рух: gear -1 = задня, 0 = нейтраль; v у км/год
+    this.gear=0;this.v=0;this.pedal=0;this.shiftT=0;this.lock=false;this.clunk=0;this.kCl=0;this.gPh=0;this.wA=0;this.wInc=0;
+    this.fCl=new BQ();this.fCl.set('bp',170,1.4,sr);
+  }
+  mkBank(){return{f1:new BQ(),f2:new BQ(),dx:0,dy:0,line:new Float32Array(8192),wi:0,D:100,cl:0,l1:0,l2:0};}
+  msg(m){
+    if(m.type==='engine')this.setEngine(m.cfg);
+    else if(m.type==='ctl'){if('target' in m)this.target=m.target;if('gas' in m)this.gas=m.gas;if('variant' in m)this.variant=m.variant;
+      if('pedal' in m)this.pedal=m.pedal;
+      if('gear' in m&&m.gear!==this.gear){const gb=this.cfg&&this.cfg.gb;this.gear=m.gear;
+        if(gb){this.shiftT=gb.st;this.clunk=gb.clunk;this.kCl=Math.exp(-1/(this.sr*0.045));}}}
+  }
+  setEngine(c){
+    const sr=this.sr;this.cfg=c;this.rpm=c.idle;this.thr=0.15;this.boost=0;this.bovA=0;this.limiter=false;this.phase=0;this.ni=0;
+    this.cyl=c.fire.map(f=>({n:f.n,ang:f.ang,bank:f.bank||0,amp:f.amp||1,hdr:f.hdr||0,cd:0,on:false,a:0,na:0,pop:0,np:0,
+      e1:0,e2:0,e3:0,e4:0,e5:0,k1:0,k2:0,k3:0,k4:0,k5:0})).sort((a,b)=>a.ang-b.ang);
+    this.nextAng=this.cyl[0].ang;
+    for(let b=0;b<2;b++){const B=this.banks[b],m=b?(c.bk||1):1;
+      B.f1.set('bp',c.f1*m,c.q1,sr);B.f2.set('bp',c.f2*m,c.q2,sr);
+      const cm=Array.isArray(c.comb)?c.comb[b]:c.comb*(b?1.06:1);
+      B.D=Math.max(2,Math.min(8000,Math.round(cm*sr/1000)));B.line.fill(0);B.dx=B.dy=B.cl=B.l1=B.l2=0;B.wi=0;}
+    this.fClk.set('bp',c.clkF,2.5,sr);
+    this.gear=0;this.v=0;this.shiftT=0;this.lock=false;this.clunk=0;
+    if(c.gb){const f=c.gb.f,top=f[f.length-1];c.gb.eb=c.gb.eb||c.gb.acc*0.45;
+      // опір повітря такий, щоб на найвищій передачі машина ледь дотягувала до відсічки
+      c.gb.drag=c.gb.acc*(f[0]/top)*0.9*0.97/(top*top);}
+  }
+  fire(p){
+    const c=this.cfg,sr=this.sr,rpm=Math.max(this.rpm,100),r=rpm/c.red;
+    const te=this.limiter?0:this.thr,idleF=Math.max(0,1-2.2*r);
+    let a=(0.34+0.66*te)*(1+0.45*this.boost+(this.variant==='sc'?0.2*te:0))*p.amp;
+    a*=1+c.jit*(0.4+idleF)*(Math.random()*2-1);
+    if(this.limiter&&Math.random()<0.7)a*=0.06;
+    if(c.miss&&Math.random()<c.miss*idleF*(1-te))a*=0.2;
+    let pop=0;
+    if(c.pop&&((this.thrCmd<0.05&&r>0.3&&Math.random()<c.pop)||(this.limiter&&Math.random()<c.pop*2)))pop=0.8+Math.random()*0.9;
+    const w=Math.min(0.03,Math.max(0.0012,c.pw/(6*rpm)));
+    p.k1=Math.exp(-1/(sr*w*0.06));p.k2=Math.exp(-1/(sr*w*0.3));p.k3=Math.exp(-1/(sr*w*0.16));
+    p.k4=Math.exp(-1/(sr*0.0011));p.k5=Math.exp(-1/(sr*(0.008+Math.random()*0.012)));
+    p.na=a;p.np=pop;
+    p.cd=1+Math.round((p.hdr/1000+Math.random()*c.jit*0.003*(0.3+idleF)+(pop?0.002:0))*sr);
+  }
+  control(n){
+    const c=this.cfg,sr=this.sr,dt=n/sr,red=c.red,gb=c.gb;let r=this.rpm/red;
+    const clamp=x=>x<0?0:x>1?1:x;
+    const base=0.35*(0.3+r)/(1.05-0.4*r);
+    const geared=!!gb&&this.gear!==0;
+    let kg=0,mult=1,rw=0;
+    if(geared){const vmax=this.gear<0?gb.r:gb.f[this.gear-1];kg=red/vmax;mult=gb.f[0]/vmax;rw=this.v*kg;
+      // зчеплення: замкнене, коли колеса крутять мотор не нижче холостих
+      if(this.lock&&rw<c.idle*0.88)this.lock=false;
+      if(!this.lock&&rw>=Math.max(c.idle*0.95,Math.min(this.rpm*0.97,c.idle*1.6)))this.lock=true;
+    }else this.lock=false;
+    const ped=this.gas?1:this.pedal;
+    let cmd;
+    if(geared&&this.lock){const gov=clamp(base+(c.idle-this.rpm)/(0.08*red));cmd=Math.max(ped,gov);}
+    else{const tgt=geared?c.idle+ped*0.4*(red-c.idle):(this.gas?red*1.06:Math.max(c.idle,Math.min(this.target||c.idle,red*1.06)));
+      cmd=!geared&&this.gas?1:clamp(base+(tgt-this.rpm)/(0.18*red));}
+    if(this.shiftT>0){this.shiftT-=dt;cmd=0;}   // під час перемикання паливо відсікається
+    this.thr+=(cmd-this.thr)*Math.min(1,dt/0.045);
+    const turbo=this.variant==='turbo';
+    if(turbo&&c.bov!==false&&this.prevCmd>0.5&&cmd<0.2&&this.boost>0.28&&this.bovA===0){
+      this.bovA=this.boost;this.bovE1=1;this.bovE2=1;this.bk1=Math.exp(-1/(sr*0.012));this.bk2=Math.exp(-1/(sr*(0.2+0.25*this.boost)));}
+    this.prevCmd=cmd;this.thrCmd=cmd;
+    const te=this.limiter?0:this.thr;
+    const kick=(turbo?1+0.3*this.boost:1)*(this.variant==='sc'?1.12:1);
+    const drag=gb?gb.drag*this.v*this.v+0.05*gb.acc:0;
+    if(geared&&this.lock){
+      const tq=0.75+0.5*r-0.35*r*r;
+      const a=te*gb.acc*mult*tq*kick-(1-te)*gb.eb*mult*(0.3+r)-drag;
+      this.v=Math.max(0,this.v+a*dt);
+      this.rpm+=(this.v*kg-this.rpm)*Math.min(1,dt/0.07);
+    }else{
+      this.rpm+=c.rev*(te*(1.05-0.4*r)*kick-0.35*(0.3+r))*dt;
+      if(geared){const drive=ped>0.03?ped*gb.acc*mult*0.9:(this.rpm>rw?1.6*mult:0);this.v=Math.max(0,this.v+(drive-drag)*dt);}
+      else if(gb)this.v=Math.max(0,this.v-(drag+1.5)*dt);
+    }
+    // виття шестерень: задня передача прямозуба і виє помітно
+    if(geared&&this.lock){this.wA=(this.gear<0?0.07:gb.whine||0.008)*Math.min(1,this.v/12)*(0.4+0.6*this.thr);this.wInc=6.283185307*this.rpm/60*(this.gear<0?11:21)/sr;}
+    else this.wA*=0.9;
+    if(this.rpm<c.idle*0.75)this.rpm=c.idle*0.75;
+    if(this.rpm>=red)this.limiter=true;else if(this.limiter&&this.rpm<red*0.965)this.limiter=false;
+    r=this.rpm/red;
+    if(turbo){
+      const bt=Math.min(1,Math.max(0,(this.thr-0.22)/0.6))*Math.min(1,Math.max(0,(r-0.1)/0.35));
+      const tc=bt>this.boost?(c.spool||0.8):(this.bovA>0?0.1:0.45);
+      this.boost+=(bt-this.boost)*Math.min(1,dt/tc);
+    }else this.boost*=Math.exp(-dt/0.2);
+    let fc=c.lp*(0.5+0.75*this.thr)*(0.7+0.6*r)*(turbo?0.82:1);fc=Math.min(fc,sr*0.4);
+    this.lpk=1-Math.exp(-2*Math.PI*fc/sr);
+    this.fInt.set('bp',200+1600*r,0.8,sr);
+    if(turbo)this.fT.set('bp',c.tw*(1300+6500*this.boost),14,sr);
+  }
+  bank(B,x){
+    const c=this.cfg,y=x-B.dx+0.995*B.dy;B.dx=x;B.dy=y;
+    const s=B.f1.run(y)*c.g1+B.f2.run(y)*c.g2+y*c.gd;
+    const d=B.line[(B.wi-B.D)&8191];B.cl+=(d-B.cl)*c.cd;
+    const o=s+c.fb*B.cl;B.line[B.wi]=o;B.wi=(B.wi+1)&8191;
+    const k=this.lpk;B.l1+=(o-B.l1)*k;B.l2+=(B.l1-B.l2)*k;return B.l2;
+  }
+  process(L,R,n){
+    const c=this.cfg;if(!c){for(let i=0;i<n;i++){L[i]=0;R[i]=0;}return;}
+    this.control(n);
+    const sr=this.sr,cyl=this.cyl,nc=cyl.length,dps=this.rpm*6/sr,cyc=c.cycle,B0=this.banks[0],B1=this.banks[1],pan=c.pan,two=c.banks>1;
+    const g=c.gain*1.6,r=this.rpm/c.red,thr=this.thr,TP=6.283185307;
+    const intA=c.int*Math.pow(thr,1.5)*(0.15+r)*0.6;
+    const tA=this.variant==='turbo'?0.06*Math.pow(this.boost,1.5)*c.twv:0,tInc=TP*c.tw*(1300+6500*this.boost)/sr;
+    const sA=this.variant==='sc'?0.05*c.scv*(0.25+0.75*thr)*(0.08+Math.pow(r,1.1)):0,sInc=TP*this.rpm*c.sc/sr;
+    const pA=c.prop?0.9*(0.15+r*r):0,pInc=TP*this.rpm/60*c.prop/sr;
+    for(let i=0;i<n;i++){
+      this.phase+=dps;
+      if(this.phase>=this.nextAng){
+        if(this.ni>=nc){this.phase-=cyc;this.ni=0;}else{this.fire(cyl[this.ni]);this.ni++;}
+        this.nextAng=this.ni<nc?cyl[this.ni].ang:cyc;
+      }
+      let x0=0,x1=0,ck=0;
+      for(let k=0;k<nc;k++){const p=cyl[k];
+        if(p.cd>0&&--p.cd===0){p.on=true;p.a=p.na;p.pop=p.np;p.e1=1;p.e2=1;p.e3=1;p.e4=1;p.e5=1;}
+        if(!p.on)continue;
+        const z=Math.random()*2-1;
+        const v=p.a*((1-p.e1)*p.e2+c.nz*p.e3*z)+p.pop*p.e5*(z*0.8+0.6*p.e5);
+        if(p.bank)x1+=v;else x0+=v;
+        ck+=p.a*p.e4*z;
+        p.e1*=p.k1;p.e2*=p.k2;p.e3*=p.k3;p.e4*=p.k4;p.e5*=p.k5;
+        if(p.e2<2e-4&&p.e5<2e-4)p.on=false;
+      }
+      const y0=this.bank(B0,x0),y1=two?this.bank(B1,x1):0;
+      const z=Math.random()*2-1;
+      let m=c.clk?this.fClk.run(ck)*c.clk:0;
+      if(intA>0)m+=this.fInt.run(z)*intA;
+      if(tA>0){this.tPh+=tInc;if(this.tPh>TP)this.tPh-=TP;m+=tA*(Math.sin(this.tPh)*0.5+this.fT.run(z)*2.2);}
+      if(this.bovA>0){this.bovE1*=this.bk1;this.bovE2*=this.bk2;const e=this.bovA*(1-this.bovE1)*this.bovE2;
+        m+=e*0.55*this.fBov2.run(this.fBov.run(z));if(this.bovE2<1e-3)this.bovA=0;}
+      if(sA>0){this.sPh+=sInc;if(this.sPh>TP)this.sPh-=TP;const s=this.sPh;
+        m+=sA*(Math.sin(s)+0.45*Math.sin(2*s)+0.25*Math.sin(3*s)+0.12*Math.sin(5*s));}
+      if(pA>0){this.pPh+=pInc;if(this.pPh>TP)this.pPh-=TP;const md=0.5+0.5*Math.cos(this.pPh);
+        m+=pA*(this.fProp.run(z)*(0.2+1.5*md*md*md)+0.18*Math.sin(this.pPh));}
+      if(c.water){const ex=Math.abs(x0)+Math.abs(x1);this.wEnv+=(ex-this.wEnv)*0.003;
+        m+=c.water*this.fW.run(z)*(0.08+this.wEnv*1.2)*(0.4+Math.random());}
+      if(this.wA>1e-4){this.gPh+=this.wInc;if(this.gPh>TP)this.gPh-=TP;m+=this.wA*(Math.sin(this.gPh)+0.3*Math.sin(2*this.gPh));}
+      if(this.clunk>1e-3){m+=this.clunk*this.fCl.run(z)*1.6;this.clunk*=this.kCl;}
+      const l=(y0*pan[0][0]+y1*pan[1][0]+m)*g,rr=(y0*pan[0][1]+y1*pan[1][1]+m)*g;
+      L[i]=Math.tanh(l);R[i]=Math.tanh(rr);
+    }
+  }
+  status(){return{rpm:this.rpm,boost:this.boost,lim:this.limiter,thr:this.thr,v:this.v,gear:this.gear,lock:this.lock};}
+}
+</script>
+
+<script>
+'use strict';
+// ===================== Дані про мотори =====================
+const DEF={pw:160,f1:200,q1:1,g1:1,f2:700,q2:2.5,g2:0.5,gd:0.35,comb:3,fb:0.4,cd:0.5,lp:3000,nz:0.25,clk:0.04,clkF:3200,jit:0.06,pop:0.03,miss:0,
+  int:0.25,gain:1,tw:1,twv:1,sc:0.25,scv:1,water:0,prop:0,bk:1,bov:true,spool:0.8,def:'na'};
+const MONO=[[.75,.75],[.75,.75]], DUAL=[[.9,.38],[.38,.9]], WIDE=[[.82,.5],[.5,.82]];
+// рівномірний порядок роботи: cyl → кут спалаху
+function ev(order,bankOf,cycle){cycle=cycle||720;const n=order.length;return order.map((c,k)=>({n:c,ang:k*cycle/n,bank:bankOf?bankOf(c):0}));}
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r;};
+
+const ENGINES=[
+ // ---------- Автомобільні ----------
+ {id:'i3',cat:'car',name:'Рядна трійка',type:'Рядний',cyl:3,order:'1-2-3',lay:{t:'inline'},
+  fire:ev([1,2,3]),idle:850,red:6500,rev:7000,
+  pw:165,f1:175,f2:540,q2:2.2,g2:0.55,comb:3.7,fb:0.38,lp:2600,nz:0.25,jit:0.08,gain:1.25,
+  desc:'Три циліндри в ряд, спалах кожні 240°. Через непарну кількість циліндрів з’являється «півторний» порядок — звідси хрипле, трохи «кульгаве» гарчання, як у Ford EcoBoost 1.0 чи Toyota GR Yaris.'},
+ {id:'i4',cat:'car',name:'Рядна четвірка',type:'Рядний',cyl:4,order:'1-3-4-2',lay:{t:'inline'},
+  fire:ev([1,3,4,2]),idle:800,red:7000,rev:8000,
+  pw:150,f1:230,f2:720,q2:2.4,comb:2.8,fb:0.36,lp:3000,nz:0.3,jit:0.05,gain:1.1,
+  desc:'Найпоширеніший мотор у світі. Циліндри спалахують рівно кожні 180°, тож звук рівний і трохи «дзижчить» — від Honda Civic до більшості сімейних авто.'},
+ {id:'i6',cat:'car',name:'Рядна шістка',type:'Рядний',cyl:6,order:'1-5-3-6-2-4',lay:{t:'inline'},
+  fire:ev([1,5,3,6,2,4]),idle:700,red:7000,rev:7500,
+  pw:170,f1:165,f2:620,q2:3,g2:0.6,comb:4.2,fb:0.45,lp:3400,nz:0.2,jit:0.04,gain:0.95,
+  desc:'Рядна шістка ідеально врівноважена сама по собі. Спалах кожні 120° дає шовковистий, рівний і «співучий» звук — BMW M, Toyota Supra 2JZ, Nissan RB.'},
+ {id:'b4',cat:'car',name:'Оппозитна четвірка',type:'Оппозитний (боксер)',cyl:4,order:'1-3-2-4',lay:{t:'boxer',rows:[[1,3],[2,4]]},
+  fire:[{n:1,ang:0,bank:0,amp:1.0,hdr:0},{n:3,ang:180,bank:0,amp:0.82,hdr:6.2},{n:2,ang:360,bank:1,amp:0.95,hdr:0.8},{n:4,ang:540,bank:1,amp:0.7,hdr:6.8}],
+  idle:750,red:7000,rev:7500,banks:2,pan:[[.8,.7],[.7,.8]],bk:1.12,
+  pw:175,f1:150,f2:470,q2:2,g2:0.6,comb:[3.3,4.7],fb:0.45,lp:2500,nz:0.22,jit:0.1,pop:0.04,gain:1.2,
+  desc:'Оппозитний (боксер) мотор: поршні рухаються назустріч один одному, як кулаки боксера. У класичних Subaru випускні колектори лівого й правого рядів різної довжини, тож імпульси приходять у трубу нерівно, парами. Звідси знамените «бу-бу-бу».'},
+ {id:'b6',cat:'car',name:'Оппозитна шістка',type:'Оппозитний (боксер)',cyl:6,order:'1-6-2-4-3-5',lay:{t:'boxer',rows:[[1,2,3],[4,5,6]]},
+  fire:ev([1,6,2,4,3,5],c=>c<=3?0:1),idle:850,red:9000,rev:10000,banks:2,pan:WIDE,
+  pw:160,f1:210,f2:900,q2:3,g2:0.6,comb:[2.9,3.1],fb:0.42,lp:4600,nz:0.25,pop:0.06,gain:1.05,
+  desc:'Як у Porsche 911: два ряди по три циліндри, кожен ряд має свій випуск і «бачить» спалахи кожні 240°. Звук металевий і завиваючий, а на високих обертах переходить у знаменитий виск.'},
+ {id:'v6',cat:'car',name:'V6',type:'V-подібний, 60°',cyl:6,order:'1-2-3-4-5-6',lay:{t:'v',a:60,rows:[[1,3,5],[2,4,6]]},
+  fire:ev([1,2,3,4,5,6],c=>c%2?0:1),idle:750,red:7000,rev:8000,banks:2,pan:WIDE,
+  pw:165,f1:175,f2:660,q2:2.6,comb:[3.5,3.8],fb:0.4,lp:3300,nz:0.27,pop:0.03,gain:1.05,
+  desc:'Два ряди по три циліндри під кутом 60°. Звук рівний, але з хрипкою «гранню» — так звучать Nissan GT-R, Alfa Romeo Busso та безліч седанів.'},
+ {id:'v8c',cat:'car',name:'V8 cross-plane',type:'V-подібний, 90°',cyl:8,order:'1-8-7-2-6-5-4-3',lay:{t:'v',a:90,rows:[[1,3,5,7],[2,4,6,8]]},
+  fire:ev([1,8,7,2,6,5,4,3],c=>c%2?0:1),idle:650,red:6600,rev:6500,banks:2,pan:DUAL,
+  pw:185,f1:105,q1:0.9,f2:380,q2:2,g2:0.55,comb:[5.4,5.0],fb:0.46,lp:2300,nz:0.2,jit:0.07,pop:0.05,gain:1.0,
+  desc:'Класичний американський V8 з хрестоподібним колінвалом (Corvette, Mustang, Camaro). У кожному ряду циліндри спалахують нерівно, тож кожна з двох труб «бурчить» — те саме «бу-ру-ру-ру» маслкарів.'},
+ {id:'v8f',cat:'car',name:'V8 flat-plane',type:'V-подібний, 90°',cyl:8,order:'1-5-3-7-4-8-2-6',lay:{t:'v',a:90,rows:[[1,2,3,4],[5,6,7,8]]},
+  fire:ev([1,5,3,7,4,8,2,6],c=>c<=4?0:1),idle:1000,red:9000,rev:12000,banks:2,pan:WIDE,
+  pw:150,f1:240,f2:1150,q2:3,g2:0.6,comb:[2.5,2.65],fb:0.4,lp:5200,nz:0.3,pop:0.08,gain:1.0,
+  desc:'V8 з плоским колінвалом (Ferrari, McLaren): ряди спалахують строго по черзі, як дві рядні четвірки. Замість бурчання — високий гострий виск і швидкий набір обертів.'},
+ {id:'v10',cat:'car',name:'V10',type:'V-подібний, 72°',cyl:10,order:'1-6-5-10-2-7-3-8-4-9',lay:{t:'v',a:72,rows:[[1,2,3,4,5],[6,7,8,9,10]]},
+  fire:ev([1,6,5,10,2,7,3,8,4,9],c=>c<=5?0:1),idle:1000,red:9000,rev:14000,banks:2,pan:WIDE,
+  pw:150,f1:270,f2:1350,q2:3.5,g2:0.6,comb:[2.2,2.3],fb:0.42,lp:6200,nz:0.25,pop:0.06,gain:0.95,
+  desc:'Десять циліндрів, спалах кожні 72°. Блискавичний набір обертів і пронизливе виття — як у Lexus LFA, Lamborghini Huracán і болідів Формули-1 початку 2000-х.'},
+ {id:'v12',cat:'car',name:'V12',type:'V-подібний, 60°',cyl:12,order:'1-7-5-11-3-9-6-12-2-8-4-10',lay:{t:'v',a:60,rows:[[1,2,3,4,5,6],[7,8,9,10,11,12]]},
+  fire:ev([1,7,5,11,3,9,6,12,2,8,4,10],c=>c<=6?0:1),idle:900,red:8500,rev:10000,banks:2,pan:WIDE,
+  pw:165,f1:240,f2:1000,q2:3,g2:0.55,comb:[2.4,2.5],fb:0.42,lp:5600,nz:0.18,jit:0.03,pop:0.04,gain:0.95,
+  desc:'Дванадцять циліндрів, спалах кожні 60° — найрівніший звук з усіх. Гладке оксамитове виття, як у Lamborghini Aventador, Ferrari 812 і Aston Martin.'},
+ {id:'w12',cat:'car',name:'W12',type:'W-подібний',cyl:12,order:'1-12-5-8-3-10-6-7-2-11-4-9',lay:{t:'w',a:72,rows:[[1,3,5],[2,4,6],[7,9,11],[8,10,12]]},
+  fire:ev([1,12,5,8,3,10,6,7,2,11,4,9],c=>c<=6?0:1),idle:700,red:6200,rev:7000,banks:2,pan:WIDE,def:'turbo',
+  pw:180,f1:150,f2:600,q2:2,g2:0.5,comb:[3.8,4.0],fb:0.44,lp:3000,nz:0.15,jit:0.03,gain:1.0,
+  desc:'Два вузькі VR6 на одному колінвалі (Bentley Continental, VW Phaeton): компактний, як V8, але з 12 циліндрами. Звук низький, густий і стриманий — справжній «лімузинний» мотор.'},
+ {id:'w16',cat:'car',name:'W16',type:'W-подібний',cyl:16,order:'1-14-9-4-7-12-15-6-13-8-3-16-11-2-5-10',lay:{t:'w',a:90,rows:[[1,3,5,7],[2,4,6,8],[9,11,13,15],[10,12,14,16]]},
+  fire:ev([1,14,9,4,7,12,15,6,13,8,3,16,11,2,5,10],c=>c<=8?0:1),idle:800,red:6700,rev:7500,banks:2,pan:WIDE,def:'turbo',
+  pw:185,f1:135,f2:700,q2:2.2,g2:0.5,comb:[3.2,3.4],fb:0.44,lp:3800,nz:0.16,jit:0.03,gain:0.9,tw:0.9,spool:1.1,
+  desc:'Мотор Bugatti Veyron і Chiron: 16 циліндрів у формі «W» і чотири турбіни. Спалах кожні 45° — глибокий могутній рев, що на розгоні нагадує реактивний літак.'},
+ {id:'rot',cat:'car',name:'Роторний',type:'Ванкеля, 2 ротори',cyl:2,cylTxt:'2 ротори',order:'ротор 1 → ротор 2',lay:{t:'rotary'},
+  fire:[{n:1,ang:0},{n:2,ang:180}],cycle:360,idle:900,red:9000,rev:13000,
+  pw:75,f1:310,f2:1450,q2:2,g2:0.6,comb:2.0,fb:0.3,lp:5500,nz:0.5,jit:0.25,miss:0.3,pop:0.12,gain:1.05,
+  desc:'Двигун Ванкеля (Mazda RX-7, RX-8, 787B): замість поршнів крутяться трикутні ротори. Вихлопні вікна відкриваються різко, тому звук дзвінкий, «бджолиний», а на холостих — характерне «брап-брап-брап».'},
+ {id:'dsl',cat:'car',name:'Дизель',type:'Рядний дизель',cyl:4,order:'1-3-4-2',lay:{t:'inline'},
+  fire:ev([1,3,4,2]),idle:800,red:4600,rev:4500,def:'turbo',bov:false,
+  pw:200,f1:140,f2:450,q2:2,g2:0.45,comb:3.4,fb:0.38,lp:1800,nz:0.2,clk:0.6,clkF:2900,jit:0.05,pop:0,gain:1.25,tw:1.1,
+  desc:'Дизель запалює паливо від стиснення, а не від свічки. Тиск у циліндрі росте дуже різко — звідси знайоме «тарахтіння» на холостих і густий низький гул на обертах.'},
+ // ---------- Мотоциклетні ----------
+ {id:'m1',cat:'moto',name:'Одноциліндровий',type:'Один циліндр',cyl:1,order:'1',lay:{t:'single'},
+  fire:[{n:1,ang:0}],idle:1300,red:9000,rev:12000,
+  pw:140,f1:250,f2:900,q2:2.5,g2:0.6,comb:2.6,fb:0.35,lp:3500,nz:0.35,jit:0.12,pop:0.08,gain:1.5,
+  desc:'Один великий циліндр, спалах раз на два оберти колінвала: «тук-тук-тук» на холостих і різке «пап-пап-пап» на обертах. Ендуро, мотарди, класичні мотоцикли.'},
+ {id:'vtw',cat:'moto',name:'V-twin',type:'V-подібна двійка, 45°',cyl:2,order:'1-2 (315° / 405°)',lay:{t:'vtwin',a:45},
+  fire:[{n:1,ang:0},{n:2,ang:315,hdr:0.7}],idle:900,red:5800,rev:6000,
+  pw:185,f1:115,q1:0.9,f2:420,q2:2,g2:0.55,comb:4.6,fb:0.42,lp:2200,nz:0.25,jit:0.2,pop:0.06,gain:1.45,
+  desc:'Двійка з кутом 45° (Harley-Davidson). Обидва шатуни сидять на одній шийці, тож циліндри спалахують нерівно — через 315° і через 405°. Звідси знамените «потейто-потейто-потейто».'},
+ {id:'mi4',cat:'moto',name:'Рядна четвірка (мото)',type:'Рядний',cyl:4,order:'1-2-4-3',lay:{t:'inline'},
+  fire:ev([1,2,4,3]),idle:1300,red:14000,rev:20000,
+  pw:150,f1:340,f2:1600,q2:3,g2:0.6,comb:1.8,fb:0.38,lp:7000,nz:0.3,pop:0.1,gain:1.05,
+  desc:'Серце спортбайка (Yamaha R1, Honda CBR, Kawasaki ZX): крутиться до 14 000 об/хв і на верхах видає високе пронизливе виття.'},
+ {id:'mi3',cat:'moto',name:'Рядна трійка (мото)',type:'Рядний',cyl:3,order:'1-2-3',lay:{t:'inline'},
+  fire:ev([1,2,3]),idle:1200,red:12000,rev:16000,
+  pw:155,f1:285,f2:1150,q2:2.6,g2:0.6,comb:2.2,fb:0.38,lp:6000,nz:0.3,jit:0.07,pop:0.09,gain:1.15,
+  desc:'Рядна трійка (Triumph Speed Triple, Yamaha MT-09): поєднує низи двійки й верхи четвірки — хрипкий «рваний» звук, який ні з чим не сплутаєш.'},
+ // ---------- Інший транспорт ----------
+ {id:'trk',cat:'other',name:'Вантажівка-дизель',type:'Рядний дизель, 13 л',cyl:6,order:'1-5-3-6-2-4',lay:{t:'inline'},
+  fire:ev([1,5,3,6,2,4]),idle:600,red:2300,rev:1800,def:'turbo',bov:false,
+  pw:220,f1:85,q1:0.9,f2:300,q2:1.6,g2:0.5,comb:6.5,fb:0.5,lp:1400,nz:0.25,clk:0.45,clkF:2400,jit:0.05,pop:0,gain:1.3,tw:0.75,twv:1.3,spool:1.4,
+  desc:'Великий рядний шестициліндровий дизель магістрального тягача (12–13 літрів). Повільні оберти, низький густий бас і свист великої турбіни.'},
+ {id:'trc',cat:'other',name:'Трактор',type:'Рядний дизель, 3 цил.',cyl:3,order:'1-2-3',lay:{t:'inline'},
+  fire:ev([1,2,3]),idle:750,red:2400,rev:2200,bov:false,
+  pw:230,f1:95,f2:330,q2:1.8,g2:0.55,comb:7.2,fb:0.36,lp:1600,nz:0.22,clk:0.8,clkF:2200,jit:0.1,pop:0,gain:1.4,tw:0.8,
+  desc:'Трициліндровий дизель трактора з вертикальною вихлопною трубою: неспішне «тук-тук-тук», металеве клацання клапанів і паливних форсунок.'},
+ {id:'boat',cat:'other',name:'Човновий мотор',type:'Двотактний, 3 цил.',cyl:3,order:'1-2-3 (кожен оберт)',lay:{t:'inline'},
+  fire:ev([1,2,3],null,360),cycle:360,idle:800,red:6000,rev:7000,
+  pw:120,f1:240,f2:1300,q2:2.5,g2:0.6,comb:2.6,fb:0.36,lp:2600,nz:0.45,jit:0.08,pop:0.02,water:0.6,gain:1.2,
+  desc:'Двотактний підвісний човновий мотор: кожен циліндр спалахує щообороту, тому звук дзвінкий «рінг-дінг». Вихлоп іде крізь маточину гвинта під воду — звідси бульбашкове булькання.'},
+ {id:'air',cat:'other',name:'Поршневий літак',type:'Зірковий, 9 цил.',cyl:9,order:'1-3-5-7-9-2-4-6-8',lay:{t:'radial',n:9},
+  fire:ev([1,3,5,7,9,2,4,6,8]),idle:600,red:2700,rev:1600,
+  pw:200,f1:110,f2:380,q2:1.8,g2:0.5,comb:5,fb:0.4,lp:1800,nz:0.3,jit:0.1,pop:0.03,prop:3,gain:1.1,
+  desc:'Зірковий дев’ятициліндровий авіамотор: циліндри стоять колом навколо колінвала і спалахують через один. Нерівний рокіт на холостих, а з обертами — гуркіт тришлопатевого пропелера.'},
+];
+ENGINES.forEach(e=>{for(const k in DEF)if(!(k in e))e[k]=DEF[k];e.cycle=e.cycle||720;e.banks=e.banks||1;e.pan=e.pan||MONO;
+  // невеликі «заводські» відмінності циліндрів
+  e.fire.forEach(f=>{if(f.amp==null)f.amp=1+((f.n*37)%9-4)*0.012;if(f.hdr==null)f.hdr=((f.n*53)%7)*0.04;});});
+const NORM={i3:.94,i4:1.07,i6:.94,b4:.86,b6:1,v6:1.03,v8c:1.1,v8f:.94,v10:.91,v12:1.15,w12:1.35,w16:1.45,rot:1.2,dsl:.91,m1:1.3,vtw:.91,mi4:1,mi3:1.03,trk:.82,trc:.94,boat:.91,air:.62};
+ENGINES.forEach(e=>{e.gain=(e.gain/(DEF.gain))*(NORM[e.id]||1)*0.85;});
+// Коробки передач: f — швидкість (км/год) на відсічці для кожної передачі, r — для задньої (0 = немає),
+// acc — розгін на 1-й (км/год за секунду), st — час перемикання, clunk — гучність «клацання» коробки
+const CAR={st:0.2,clunk:0.12}, MOTO={st:0.09,clunk:0.45,r:0,moto:true}, DSG={st:0.08,clunk:0.06};
+const GB={
+ i3:{...CAR,n:'5-ступ. механіка',f:[45,80,120,155,185],r:35,acc:9},
+ i4:{...CAR,n:'6-ступ. механіка',f:[50,85,125,160,195,230],r:40,acc:11},
+ i6:{...CAR,n:'6-ступ. механіка',f:[60,100,145,190,235,270],r:45,acc:15},
+ b4:{...CAR,n:'6-ступ. механіка',f:[55,90,130,170,210,250],r:42,acc:15},
+ b6:{...DSG,n:'7-ступ. робот PDK',f:[70,110,155,200,245,285,310],r:50,acc:20},
+ v6:{...CAR,n:'6-ступ. механіка',f:[55,95,140,185,230,270],r:45,acc:14},
+ v8c:{...CAR,n:'6-ступ. механіка',f:[80,125,175,225,270,310],r:55,acc:18},
+ v8f:{...DSG,n:'7-ступ. робот',f:[70,105,145,190,235,280,320],r:50,acc:22},
+ v10:{...DSG,n:'7-ступ. робот',f:[70,110,150,195,240,290,325],r:50,acc:22},
+ v12:{...DSG,n:'7-ступ. робот',f:[75,115,160,205,250,300,340],r:55,acc:24},
+ w12:{...DSG,n:'8-ступ. автомат',f:[55,90,130,170,210,245,280,310],r:45,acc:16,st:0.15},
+ w16:{...DSG,n:'7-ступ. робот DSG',f:[90,140,190,250,310,370,420],r:60,acc:28},
+ rot:{...CAR,n:'6-ступ. механіка',f:[60,95,135,175,215,250],r:45,acc:14},
+ dsl:{...CAR,n:'6-ступ. механіка',f:[40,70,105,140,175,205],r:35,acc:9},
+ m1:{...MOTO,n:'6-ступ. мото (1-N-2-3-4-5-6)',f:[45,70,95,120,140,160],acc:14},
+ vtw:{...MOTO,n:'6-ступ. мото (1-N-2-3-4-5-6)',f:[55,85,115,145,170,190],acc:13},
+ mi4:{...MOTO,n:'6-ступ. мото (1-N-2-3-4-5-6)',f:[110,150,185,220,255,290],acc:22},
+ mi3:{...MOTO,n:'6-ступ. мото (1-N-2-3-4-5-6)',f:[85,120,155,190,220,245],acc:19},
+ trk:{n:'12-ступ. вантажна',f:[8,11,15,20,27,35,42,50,58,68,78,90],r:10,acc:2.6,st:0.55,clunk:0.35,whine:0.02},
+ trc:{n:'8 вперед / задня (реверс)',f:[4,6,8,11,15,20,28,40],r:6,acc:3,st:0.45,clunk:0.5,whine:0.03},
+ boat:{n:'Реверс-редуктор F-N-R',f:[65],r:12,acc:6,st:0.3,clunk:0.4,boat:true},
+};
+ENGINES.forEach(e=>{if(GB[e.id])e.gb={...GB[e.id],acc:GB[e.id].acc*(GB[e.id].moto?1.3:1.6)};});
+const CATS={car:'Автомобільні',moto:'Мотоциклетні',other:'Інший транспорт'};
+const VARN={na:'Атмосферний',turbo:'Турбо',sc:'З нагнітачем'};
+
+// ===================== Схеми (SVG) =====================
+const SV=(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+function cylRect(cx,cy,ang,len,wid,n,sc){ // циліндр вид спереду: від центру колінвала назовні під кутом ang (0 = вгору)
+  sc=sc||1;const s=`transform="translate(${cx} ${cy}) rotate(${ang})"`;
+  const L=len*sc,W=wid*sc,off=14*sc;
+  return `<g class="cy" data-n="${n||''}" ${s}><rect x="${-W/2}" y="${-off-L}" width="${W}" height="${L}" rx="${3*sc}" fill="#2b3346" stroke="#8b97ad" stroke-width="${1.5*sc}"/>`+
+    `<rect class="fl" x="${-W/2+2*sc}" y="${-off-L+2*sc}" width="${W-4*sc}" height="${L*0.45}" rx="${2*sc}"/>`+
+    `<rect x="${-W/2+2*sc}" y="${-off-L*0.5}" width="${W-4*sc}" height="${L*0.22}" rx="${1.5*sc}" fill="#9aa6bb"/>`+
+    `<line x1="0" y1="${-off-L*0.28}" x2="0" y2="0" stroke="#9aa6bb" stroke-width="${2.5*sc}"/></g>`;
+}
+function frontView(e,cx,cy,sc,lit){
+  const L=e.lay,t=L.t;let g='';
+  const add=(a,n)=>{g+=cylRect(cx,cy,a,34,20,lit?n:'',sc);};
+  if(t==='inline'||t==='single')add(0,1);
+  else if(t==='v'||t==='vtwin'){add(-L.a/2,1);add(L.a/2,2);}
+  else if(t==='boxer'){add(-90,1);add(90,2);}
+  else if(t==='w'){[-L.a/2-8,-L.a/2+8,L.a/2-8,L.a/2+8].forEach((a,i)=>add(a,i+1));}
+  g+=`<circle cx="${cx}" cy="${cy}" r="${10*sc}" fill="#1b2130" stroke="#8b97ad" stroke-width="${1.5*sc}"/><circle cx="${cx}" cy="${cy}" r="${3*sc}" fill="#8b97ad"/>`;
+  return g;
+}
+function topView(rows,stag,x0,x1,yc){
+  const maxLen=Math.max(...rows.map(r=>r.length))+(stag?0.5:0);
+  const pitch=Math.min(48,(x1-x0-30)/maxLen),rad=pitch*0.38,gap=rows.length>2?pitch*0.82:pitch*1.05;
+  const totalH=(rows.length-1)*gap+(rows.length>2?gap*0.35:0);
+  const w=maxLen*pitch+18,bx=(x0+x1)/2-w/2;
+  let g=`<rect x="${bx}" y="${yc-totalH/2-rad-10}" width="${w}" height="${totalH+2*rad+20}" rx="14" fill="#1c2232" stroke="#4a556c" stroke-width="1.5"/>`;
+  g+=`<line x1="${bx-12}" y1="${yc}" x2="${bx+w+12}" y2="${yc}" stroke="#56627a" stroke-width="3" stroke-dasharray="6 5"/>`;
+  rows.forEach((row,ri)=>{
+    const extra=rows.length>2&&ri>=2?gap*0.35:0;
+    const y=yc-totalH/2+ri*gap+extra;
+    const sh=stag&&ri%2?pitch*0.5:0;
+    row.forEach((n,i)=>{const x=bx+9+pitch*(i+0.5)+sh;
+      g+=`<g class="cy" data-n="${n}"><circle cx="${x}" cy="${y}" r="${rad}" fill="#2b3346" stroke="#8b97ad" stroke-width="1.5"/>`+
+        `<circle class="fl" cx="${x}" cy="${y}" r="${rad-2}"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="${Math.min(14,rad*0.95)}" font-weight="700" fill="#e9eef7">${n}</text></g>`;});
+  });
+  return g;
+}
+const LBL=(x,y,t)=>`<text x="${x}" y="${y}" font-size="11" fill="#8f9ab0" letter-spacing=".5">${t}</text>`;
+function schematic(e){
+  const L=e.lay,t=L.t;
+  if(t==='inline'||t==='v'||t==='boxer'||t==='w'){
+    const rows=L.rows||[range(1,e.cyl)];
+    let g=LBL(12,18,'ВИД ЗВЕРХУ')+topView(rows,t==='v'||t==='w',8,272,100);
+    g+=`<line x1="282" y1="14" x2="282" y2="186" stroke="rgba(255,255,255,.08)"/>`+LBL(292,44,'СПЕРЕДУ');
+    const sc=t==='boxer'?0.95:(t==='w'?1.12:1.3);
+    g+=frontView(e,340,t==='boxer'?105:150,sc,false);
+    if(t==='v'||t==='w')g+=`<text x="340" y="182" text-anchor="middle" font-size="12" fill="#ffb347" font-weight="700">${L.a}°</text>`;
+    if(t==='boxer')g+=`<text x="340" y="182" text-anchor="middle" font-size="12" fill="#ffb347" font-weight="700">180°</text>`;
+    return SV(400,195,g);
+  }
+  if(t==='single'){
+    return SV(400,195,LBL(12,18,'ВИД СПЕРЕДУ')+cylRect(200,170,0,60,46,1,1.45)+`<circle cx="200" cy="170" r="16" fill="#1b2130" stroke="#8b97ad" stroke-width="2"/>`);
+  }
+  if(t==='vtwin'){
+    return SV(400,195,LBL(12,18,'ВИД ЗБОКУ')+cylRect(200,178,-L.a/2,58,26,1,1.4)+cylRect(200,178,L.a/2,58,26,2,1.4)+
+      `<circle cx="200" cy="178" r="15" fill="#1b2130" stroke="#8b97ad" stroke-width="2"/><text x="200" y="40" text-anchor="middle" font-size="13" fill="#ffb347" font-weight="700">${L.a}°</text>`+
+      `<text x="122" y="70" font-size="14" font-weight="700" fill="#e9eef7">1</text><text x="270" y="70" font-size="14" font-weight="700" fill="#e9eef7">2</text>`);
+  }
+  if(t==='radial'){
+    let g=LBL(12,18,'ВИД СПЕРЕДУ');const cx=200,cy=100;
+    for(let i=0;i<L.n;i++){const a=i*360/L.n;g+=cylRect(cx,cy,a,40,18,i+1,0.95);
+      const rr=82,x=cx+rr*Math.sin(a*Math.PI/180),y=cy-rr*Math.cos(a*Math.PI/180);
+      g+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#e9eef7">${i+1}</text>`;}
+    g+=`<g id="prop" transform="translate(${cx} ${cy})">`+[0,120,240].map(a=>`<path transform="rotate(${a})" d="M-5 0 Q-7 -50 0 -92 Q7 -50 5 0z" fill="rgba(200,210,230,.07)" stroke="rgba(200,210,230,.22)"/>`).join('')+
+      `<circle r="14" fill="#3b4459" stroke="#9aa6bb" stroke-width="2"/></g>`;
+    return SV(400,195,g);
+  }
+  if(t==='rotary'){
+    let g=LBL(12,18,'ВИД СПЕРЕДУ');
+    [[118,1],[282,2]].forEach(([cx,n])=>{
+      let d='';for(let i=0;i<=72;i++){const th=i/72*2*Math.PI,R=58,ex=9;const x=ex*Math.cos(3*th)+R*Math.cos(th),y=ex*Math.sin(3*th)+R*Math.sin(th);
+        d+=(i?'L':'M')+(cx+y*1.05).toFixed(1)+' '+(103-x*0.86).toFixed(1);}
+      g+=`<g class="cy" data-n="${n}"><path d="${d}z" fill="#1c2232" stroke="#8b97ad" stroke-width="2"/><path class="fl" d="${d}z" style="mix-blend-mode:screen"/></g>`;
+      g+=`<g id="rotor${n}" transform="translate(${cx} 103)"><path d="M0 -44 Q24 -14 38 22 Q0 32 -38 22 Q-24 -14 0 -44z" fill="#3b4459" stroke="#c8d0de" stroke-width="2"/><circle r="9" fill="#1b2130" stroke="#8b97ad"/></g>`;
+      g+=`<text x="${cx}" y="188" text-anchor="middle" font-size="12" fill="#8f9ab0">ротор ${n}</text>`;
+    });
+    return SV(400,195,g);
+  }
+  return SV(400,195,'');
+}
+function icon(e){
+  const t=e.lay.t;let g='';
+  const c=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="currentColor"/>`;
+  if(t==='inline'){const n=Math.min(e.cyl,6);for(let i=0;i<n;i++)g+=c(22-(n-1)*3.6+i*7.2,17);}
+  else if(t==='v'||t==='w'||t==='boxer'){const n=Math.min(e.rows0||Math.ceil(e.cyl/2),6);const rows=t==='w'?4:2;
+    for(let r=0;r<rows;r++)for(let i=0;i<Math.min(n,t==='w'?4:6);i++)g+=c(22-(Math.min(n,6)-1)*3.3+i*6.6+(r%2&&t!=='boxer'?2.5:0),(rows===4?6+r*7.4:11+r*12));}
+  else if(t==='single')g+=`<rect x="16" y="4" width="12" height="16" rx="2" fill="currentColor"/><circle cx="22" cy="26" r="4" fill="currentColor"/>`;
+  else if(t==='vtwin')g+=`<rect x="9" y="4" width="10" height="15" rx="2" fill="currentColor" transform="rotate(-22 22 28)"/><rect x="25" y="4" width="10" height="15" rx="2" fill="currentColor" transform="rotate(22 22 28)"/><circle cx="22" cy="28" r="4" fill="currentColor"/>`;
+  else if(t==='radial'){for(let i=0;i<9;i++){const a=i*40*Math.PI/180;g+=c(22+11*Math.sin(a),17-11*Math.cos(a));}g+=`<circle cx="22" cy="17" r="4" fill="currentColor"/>`;}
+  else if(t==='rotary')g+=`<path d="M12 6 Q20 15 26 26 Q12 30 2 26 Q6 15 12 6z" fill="currentColor" transform="translate(4 -1)"/><ellipse cx="22" cy="17" rx="18" ry="14" fill="none" stroke="currentColor" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 44 34" style="color:#ffb347">${g}</svg>`;
+}
+
+// ===================== Інтерфейс =====================
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('motory.'+k);return v==null?d:JSON.parse(v);}catch(_){return d;}},set(k,v){try{localStorage.setItem('motory.'+k,JSON.stringify(v));}catch(_){}}};
+let cur=ENGINES.find(e=>e.id===store.get('engine','b4'))||ENGINES[3];
+let variant=store.get('var.'+cur.id,cur.def), playing=false, gasOn=false, rpmFrac=0, cat=cur.cat;
+let st={rpm:cur.idle,boost:0,lim:false,thr:0};
+
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600);}
+
+function renderList(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
+  $('engines').innerHTML=ENGINES.filter(e=>e.cat===cat).map(e=>`<button class="eng${e===cur?' on':''}" data-id="${e.id}">${icon(e)}<span><b>${e.name}</b><small>${e.type}</small></span></button>`).join('');
+}
+$('tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;cat=b.dataset.cat;renderList();};
+$('engines').onclick=ev=>{const b=ev.target.closest('.eng');if(!b)return;selectEngine(ENGINES.find(e=>e.id===b.dataset.id));};
+
+let cyls=[];
+function selectEngine(e){
+  cur=e;cat=e.cat;store.set('engine',e.id);variant=store.get('var.'+e.id,e.def);gasOn=false;
+  renderList();
+  $('eName').textContent=e.name;
+  $('eTags').innerHTML=[`<span class="tag ac">${CATS[e.cat]}</span>`,`<span class="tag">${e.type}</span>`,`<span class="tag">${e.cylTxt||e.cyl+' цил.'}</span>`,
+    `<span class="tag">Порядок: ${e.order}</span>`,`<span class="tag">${e.cycle===360?'Двотактний цикл':'Спалах кожні '+Math.round(e.cycle/e.fire.length*10)/10+'°'}</span>`,
+    `<span class="tag">${e.idle}–${e.red} об/хв</span>`].join('');
+  $('eDesc').textContent=e.desc;
+  $('schem').innerHTML=schematic(e);
+  cyls=[...document.querySelectorAll('#schem .cy')].map(g=>{const n=+g.dataset.n;const f=e.fire.find(x=>x.n===n);return{fl:g.querySelector('.fl'),ang:f?f.ang:0};});
+  drawTach();updVariantUI();gear=0;renderGears();
+  if(e.gb)$('eTags').innerHTML+=`<span class="tag">${e.gb.n}</span>`;
+  rpmFrac=store.get('rpm.'+e.id,0);$('rpm').value=Math.round(rpmFrac*1000);updRpmUI();
+  st={rpm:e.idle,boost:0,lim:false,thr:0,v:0};
+  if(audio.ready){audio.post({type:'engine',cfg:dspCfg(e)});sendCtl();}
+  updMedia();
+}
+function dspCfg(e){const o={};for(const k in e)if(!['desc','lay','name','type','order','cat','cylTxt'].includes(k))o[k]=e[k];return o;}
+function updVariantUI(){document.querySelectorAll('#variants button').forEach(b=>b.classList.toggle('on',b.dataset.v===variant));}
+$('variants').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;variant=b.dataset.v;store.set('var.'+cur.id,variant);updVariantUI();sendCtl();updMedia();};
+
+function targetRpm(){return cur.idle+rpmFrac*(cur.red*1.06-cur.idle);}
+function updRpmUI(){const el=$('rpm');el.style.setProperty('--p',(el.value/10)+'%');
+  const t=targetRpm(),inG=gear!==0;
+  $('rpmLbl').textContent=inG?'Педаль газу':'Оберти (задані)';
+  $('rpmSet').textContent=inG?Math.round(rpmFrac*100)+'%':(rpmFrac>=0.99?'відсічка':Math.round(t/50)*50+' об/хв');
+  const ql=inG?['Без газу','Половина','До підлоги']:['Холості','Середні','Відсічка'];
+  document.querySelectorAll('#quick button').forEach((b,i)=>{b.textContent=ql[i];b.classList.toggle('on',Math.abs(+b.dataset.q-rpmFrac)<0.02);});}
+
+// ===================== Коробка передач =====================
+let gear=0; // -1 задня, 0 нейтраль, 1..n
+const gName=g=>g<0?'R':g===0?'N':(cur.gb&&cur.gb.boat?'F':String(g));
+function gearSeq(){const gb=cur.gb;if(!gb)return[0];const fw=gb.f.map((_,i)=>i+1);
+  if(gb.moto)return[1,0,...fw.slice(1)];             // мото: 1-N-2-3-4-5-6
+  return[...(gb.r?[-1]:[]),0,...fw];}
+function renderGears(){
+  const gb=cur.gb;$('gbox').style.display=gb?'':'none';$('noGb').style.display=gb?'none':'';
+  if(!gb)return;
+  $('gbName').textContent=gb.n+(gb.r?'':' · задньої немає');
+  const order=gb.moto?[0,...gb.f.map((_,i)=>i+1)]:gearSeq();
+  $('gears').innerHTML=order.map(g=>`<button data-g="${g}" class="${g<0?'rv':g===0?'nt':''}${g===gear?' on':''}">${gName(g)}</button>`).join('');
+  const gc=$('gCur');gc.textContent=gName(gear);gc.className='gcur'+(gear<0?' rv':gear===0?' nt':'');
+}
+function shiftTo(g,quiet){
+  const gb=cur.gb;if(!gb||g===gear)return false;
+  const v=st.v||0;
+  if(g<0&&v>3){if(!quiet)toast('Спершу зупинись: задня вмикається тільки на місці');return false;}
+  if(g>0&&gear<0&&v>3){if(!quiet)toast('Спершу зупинись, потім вмикай передню');return false;}
+  if(g>0){const nr=v*cur.red/gb.f[g-1];if(nr>cur.red*1.03){if(!quiet)toast(`Не можна на ${g}-у: буде ${Math.round(nr/100)*100} об/хв, мотор перекрутиться`);return false;}}
+  gear=g;renderGears();updRpmUI();
+  if(audio.ready)audio.post({type:'ctl',gear:g,pedal:rpmFrac});
+  if(!playing)play();
+  return true;
+}
+function shiftStep(d){const sq=gearSeq();let i=sq.indexOf(gear);if(i<0)i=sq.indexOf(0);const j=i+d;if(j<0||j>=sq.length)return;shiftTo(sq[j]);}
+$('gears').onclick=ev=>{const b=ev.target.closest('button');if(b)shiftTo(+b.dataset.g);};
+$('gUp').onclick=()=>shiftStep(1);$('gDown').onclick=()=>shiftStep(-1);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range'||e.repeat)return;
+  if(e.code==='ArrowRight'||e.code==='KeyE'){e.preventDefault();shiftStep(1);}
+  else if(e.code==='ArrowLeft'||e.code==='KeyQ'){e.preventDefault();shiftStep(-1);}
+  else if(e.code==='KeyR')shiftTo(-1);else if(e.code==='KeyN')shiftTo(0);
+  else if(/^Digit[1-9]$/.test(e.code)&&cur.gb&&+e.code[5]<=cur.gb.f.length)shiftTo(+e.code[5]);});
+$('rpm').oninput=()=>{rpmFrac=$('rpm').value/1000;store.set('rpm.'+cur.id,rpmFrac);updRpmUI();sendCtl();};
+$('quick').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;rpmFrac=+b.dataset.q;$('rpm').value=rpmFrac*1000;store.set('rpm.'+cur.id,rpmFrac);updRpmUI();sendCtl();if(!playing)play();};
+function sendCtl(){if(audio.ready)audio.post({type:'ctl',target:targetRpm(),gas:gasOn,variant,pedal:rpmFrac,gear});}
+
+// газ
+function setGas(on){if(on===gasOn)return;gasOn=on;$('gas').classList.toggle('on',on);if(on&&!playing)play();sendCtl();}
+const gb=$('gas');
+gb.addEventListener('pointerdown',e=>{e.preventDefault();try{gb.setPointerCapture(e.pointerId);}catch(_){}setGas(true);});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>gb.addEventListener(n,()=>setGas(false)));
+gb.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)setGas(true);}});
+addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')setGas(false);});
+addEventListener('blur',()=>setGas(false));
+
+// гучність
+const volEl=$('vol');volEl.value=store.get('vol',70);
+function updVol(){volEl.style.setProperty('--p',volEl.value+'%');$('volTxt').textContent=volEl.value+'%';if(audio.ready)audio.vol.gain.setTargetAtTime(volGain(),audio.ctx.currentTime,0.03);}
+const volGain=()=>Math.pow(volEl.value/100,1.6)*1.2;
+volEl.oninput=()=>{store.set('vol',+volEl.value);updVol();};
+
+// тахометр
+function arcP(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;}
+let tachMax=8000;
+const A0=-130,A1=130,rpmAng=v=>A0+(A1-A0)*Math.min(1,Math.max(0,v/tachMax));
+function drawTach(){
+  const red=cur.red;tachMax=Math.ceil(red*1.12/1000)*1000;const step=tachMax>10000?2000:1000;
+  let g=`<path d="${arcP(100,100,84,A0,A1)}" stroke="rgba(255,255,255,.12)" stroke-width="10" fill="none" stroke-linecap="round"/>`+
+    `<path d="${arcP(100,100,84,rpmAng(red),A1)}" stroke="#ff3b3b" stroke-width="10" fill="none"/>`+
+    `<path id="tArc" d="${arcP(100,100,84,A0,A0+0.1)}" stroke="#ff7a1a" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  for(let v=0;v<=tachMax;v+=step){const a=rpmAng(v),s=Math.sin(a*Math.PI/180),c=Math.cos(a*Math.PI/180);
+    g+=`<line x1="${100+70*s}" y1="${100-70*c}" x2="${100+76*s}" y2="${100-76*c}" stroke="#cfd6e3" stroke-width="2"/>`+
+      `<text x="${100+59*s}" y="${104-59*c}" text-anchor="middle" font-size="11" fill="${v>=red?'#ff6b6b':'#aeb8ca'}">${v/1000}</text>`;}
+  g+=`<g id="needle"><line x1="100" y1="100" x2="100" y2="30" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#fff"/></g>`+
+    `<text id="tRpm" x="100" y="140" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">0</text>`+
+    `<text x="100" y="157" text-anchor="middle" font-size="10" fill="#8f9ab0">об/хв ×1</text>`+
+    `<text id="tLim" x="100" y="78" text-anchor="middle" font-size="10" font-weight="800" fill="#ff4d4d" opacity="0">ВІДСІЧКА</text>`;
+  $('tach').innerHTML=g;
+}
+
+// ===================== Аудіо =====================
+const UA=navigator.userAgent, inApp=/HopHopApp/.test(UA), mobile=/Android|iPhone|iPad|iPod/i.test(UA);
+const audio={ready:false,ctx:null,post:null,vol:null,sleep:null,fade:null,el:null,starting:null};
+async function initAudio(){
+  if(audio.ready)return;if(audio.starting)return audio.starting;
+  audio.starting=(async()=>{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AC({latencyHint:'playback'});audio.ctx=ctx;
+    const src=$('dsp').textContent;let node=null;
+    const onStatus=d=>{st=d;};
+    if(ctx.audioWorklet&&window.AudioWorkletNode){
+      const code=src+`\nclass P extends AudioWorkletProcessor{constructor(){super();this.d=new EngineDSP(sampleRate);this.c=0;this.port.onmessage=e=>this.d.msg(e.data);}
+        process(i,o){const out=o[0];this.d.process(out[0],out[1]||out[0],out[0].length);if(++this.c>=8){this.c=0;this.port.postMessage(this.d.status());}return true;}}
+        registerProcessor('engine-dsp',P);`;
+      const urls=[URL.createObjectURL(new Blob([code],{type:'application/javascript'})),'data:application/javascript;charset=utf-8,'+encodeURIComponent(code)];
+      for(const u of urls){try{await ctx.audioWorklet.addModule(u);node=new AudioWorkletNode(ctx,'engine-dsp',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});break;}catch(err){console.warn('worklet',err);}}
+      if(node){node.port.onmessage=e=>onStatus(e.data);audio.post=m=>node.port.postMessage(m);audio.mode='worklet';}
+    }
+    if(!node){ // запасний варіант для старих браузерів
+      const EngineDSP=new Function(src+';return EngineDSP;')();const d=new EngineDSP(ctx.sampleRate);
+      node=ctx.createScriptProcessor(2048,1,2);
+      node.onaudioprocess=ev=>{const L=ev.outputBuffer.getChannelData(0),R=ev.outputBuffer.getChannelData(1);
+        for(let i=0;i<L.length;i+=128)d.process(L.subarray(i,i+128),R.subarray(i,i+128),128);onStatus(d.status());};
+      const z=ctx.createConstantSource?ctx.createConstantSource():ctx.createOscillator();z.start();const zg=ctx.createGain();zg.gain.value=0;z.connect(zg).connect(node);
+      audio.post=m=>d.msg(m);audio.mode='script';
+    }
+    const fade=ctx.createGain();fade.gain.value=0;
+    const vol=ctx.createGain();vol.gain.value=volGain();
+    const sleep=ctx.createGain();
+    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=10;comp.ratio.value=4;comp.attack.value=0.004;comp.release.value=0.25;
+    const an=ctx.createAnalyser();an.fftSize=2048;
+    node.connect(fade).connect(comp).connect(vol).connect(sleep);sleep.connect(an);
+    Object.assign(audio,{fade,vol,sleep,an,node,comp});
+    // на телефоні в браузері — грати через <audio>, щоб звук не обривався при вимкненні екрана
+    if(mobile&&!inApp&&ctx.createMediaStreamDestination){
+      const md=ctx.createMediaStreamDestination();sleep.connect(md);
+      const el=document.createElement('audio');el.srcObject=md.stream;el.setAttribute('playsinline','');audio.el=el;
+    }else sleep.connect(ctx.destination);
+    audio.ready=true;
+    audio.post({type:'engine',cfg:dspCfg(cur)});sendCtl();
+  })();
+  return audio.starting;
+}
+async function play(){
+  await initAudio();const ctx=audio.ctx;
+  if(ctx.state!=='running')await ctx.resume();
+  if(audio.el){try{await audio.el.play();}catch(err){audio.el=null;audio.sleep.connect(ctx.destination);}}
+  const t=ctx.currentTime;audio.fade.gain.cancelScheduledValues(t);audio.fade.gain.setValueAtTime(audio.fade.gain.value,t);audio.fade.gain.linearRampToValueAtTime(1,t+0.25);
+  playing=true;$('play').classList.add('on');$('playIco').innerHTML='<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+  $('play').setAttribute('aria-label','Вимкнути звук');
+  applySleepRamp();updMedia();
+  if(window.MotorApp&&MotorApp.setPlaying)try{MotorApp.setPlaying(true,cur.name);}catch(_){}
+}
+function stop(quiet){
+  if(!audio.ready||!playing){playing=false;return;}
+  const ctx=audio.ctx,t=ctx.currentTime;playing=false;setGas(false);
+  audio.fade.gain.cancelScheduledValues(t);audio.fade.gain.setValueAtTime(audio.fade.gain.value,t);audio.fade.gain.linearRampToValueAtTime(0,t+0.2);
+  setTimeout(()=>{if(!playing){ctx.suspend();if(audio.el)audio.el.pause();}},260);
+  $('play').classList.remove('on');$('playIco').innerHTML='<path d="M7 4.5v15l13-7.5z"/>';$('play').setAttribute('aria-label','Увімкнути звук');
+  updMedia();
+  if(window.MotorApp&&MotorApp.setPlaying)try{MotorApp.setPlaying(false,cur.name);}catch(_){}
+}
+$('play').onclick=()=>playing?stop():play();
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code==='KeyP'||e.code==='Enter'&&e.target===document.body){playing?stop():play();}});
+
+// Media Session (керування з шторки / екрана блокування)
+function updMedia(){
+  if(!('mediaSession' in navigator))return;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.name+' · '+VARN[variant],artist:'Звуки моторів',album:CATS[cur.cat]});
+    navigator.mediaSession.playbackState=playing?'playing':'paused';}catch(_){}
+}
+if('mediaSession' in navigator){try{
+  navigator.mediaSession.setActionHandler('play',()=>play());navigator.mediaSession.setActionHandler('pause',()=>stop());
+  navigator.mediaSession.setActionHandler('stop',()=>stop());
+  navigator.mediaSession.setActionHandler('nexttrack',()=>{const l=ENGINES;selectEngine(l[(l.indexOf(cur)+1)%l.length]);});
+  navigator.mediaSession.setActionHandler('previoustrack',()=>{const l=ENGINES;selectEngine(l[(l.indexOf(cur)-1+l.length)%l.length]);});
+}catch(_){}}
+// повернення з фону / застосунок
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkTimer();if(playing&&audio.ctx&&audio.ctx.state!=='running')audio.ctx.resume();}});
+
+// ===================== Таймер сну =====================
+let tEnd=0,tTotal=0,tIv=0;
+const fadeLen=()=>Math.min(30,tTotal/1000*0.2);
+function startTimer(min){
+  min=parseFloat(min);if(!(min>0))return toast('Вкажи час у хвилинах');
+  tTotal=min*60000;tEnd=Date.now()+tTotal;store.set('timer',{end:tEnd,total:tTotal});
+  $('tstat').classList.add('show');clearInterval(tIv);tIv=setInterval(checkTimer,250);checkTimer();applySleepRamp();
+  toast(`Таймер сну: ${min>=1?Math.round(min*10)/10+' хв':Math.round(min*60)+' с'}`+(playing?'':' — увімкни звук'));
+}
+function cancelTimer(silent){tEnd=0;store.set('timer',null);clearInterval(tIv);$('tstat').classList.remove('show');
+  if(audio.ready){const g=audio.sleep.gain,t=audio.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(1,t+0.3);}
+  if(!silent)toast('Таймер скасовано');}
+function applySleepRamp(){ // плавне затихання розписане прямо в аудіо, тож спрацює навіть коли сторінка «спить»
+  if(!audio.ready)return;const g=audio.sleep.gain,ctx=audio.ctx,t=ctx.currentTime;g.cancelScheduledValues(t);
+  if(!tEnd){g.setValueAtTime(1,t);return;}
+  const rem=(tEnd-Date.now())/1000,f=fadeLen();
+  if(rem<=0){g.setValueAtTime(0,t);return;}
+  if(rem<=f){g.setValueAtTime(Math.max(0.0001,rem/f),t);g.linearRampToValueAtTime(0,t+rem);}
+  else{g.setValueAtTime(1,t);g.setValueAtTime(1,t+rem-f);g.linearRampToValueAtTime(0,t+rem);}
+}
+function fmt(s){s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0');}
+function checkTimer(){
+  if(!tEnd)return;const rem=(tEnd-Date.now())/1000;
+  $('tleft').textContent=fmt(rem);
+  $('tring').setAttribute('stroke-dashoffset',(157.08*(1-Math.max(0,rem)*1000/tTotal)).toFixed(2));
+  $('tsub').textContent=rem<=fadeLen()&&playing?'звук затихає…':(playing?'до вимкнення звуку':'таймер іде · звук вимкнено');
+  if(rem<=0){const was=playing;cancelTimer(true);if(was){stop();toast('Таймер сну: звук вимкнено. Добраніч!');}else toast('Таймер сну закінчився');
+    if(audio.ready){audio.sleep.gain.cancelScheduledValues(0);audio.sleep.gain.value=1;}}
+}
+$('chips').onclick=ev=>{const b=ev.target.closest('button');if(b)startTimer(b.dataset.m);};
+$('tgo').onclick=()=>startTimer($('tmin').value);
+$('tmin').onkeydown=e=>{if(e.key==='Enter')startTimer($('tmin').value);};
+$('tcancel').onclick=()=>cancelTimer();
+$('tplus').onclick=()=>{if(!tEnd)return;tEnd+=300000;tTotal+=300000;store.set('timer',{end:tEnd,total:tTotal});applySleepRamp();checkTimer();};
+{const s=store.get('timer',null);if(s&&s.end>Date.now()){tEnd=s.end;tTotal=s.total;$('tstat').classList.add('show');tIv=setInterval(checkTimer,250);checkTimer();}}
+
+// ===================== Фон =====================
+const THEMES=[
+ {id:'night',n:'Ніч',bg:'radial-gradient(1200px 800px at 15% 0%, #1d2a4a 0%, transparent 60%), linear-gradient(160deg,#0b1020,#121829 60%,#0a0d16)'},
+ {id:'garage',n:'Гараж',bg:'radial-gradient(900px 600px at 85% 5%, rgba(255,140,40,.28), transparent 60%), linear-gradient(160deg,#1a1a1d,#26262b 50%,#111114)'},
+ {id:'neon',n:'Неон',bg:'radial-gradient(900px 700px at 80% 10%, rgba(255,60,180,.35), transparent 60%), linear-gradient(135deg,#1b0b36,#3d1260 45%,#0d1a45)'},
+ {id:'sunset',n:'Захід',bg:'linear-gradient(170deg,#2a0d1c,#6e2320 45%,#c5612a 85%,#e8a04a)'},
+ {id:'ocean',n:'Океан',bg:'linear-gradient(165deg,#031a2b,#0b4a66 55%,#0a7d8c)'},
+ {id:'forest',n:'Ліс',bg:'linear-gradient(165deg,#07160e,#143523 55%,#2c5a33)'},
+ {id:'race',n:'Гонка',bg:'radial-gradient(800px 600px at 90% 100%, rgba(220,20,20,.45), transparent 60%), linear-gradient(135deg,#0b0b0b,#1b1b1b)'},
+ {id:'carbon',n:'Карбон',bg:'repeating-linear-gradient(45deg,#15171b 0 7px,#1d2026 7px 14px)'},
+ {id:'black',n:'Чорний',bg:'#000'},
+];
+function hexMix(h,t,a){const p=x=>parseInt(x,16);const c=[p(h.slice(1,3)),p(h.slice(3,5)),p(h.slice(5,7))],d=[p(t.slice(1,3)),p(t.slice(3,5)),p(t.slice(5,7))];
+  return '#'+c.map((v,i)=>Math.round(v+(d[i]-v)*a).toString(16).padStart(2,'0')).join('');}
+function ownBg(c){return `radial-gradient(1000px 700px at 20% 0%, ${hexMix(c,'#ffffff',0.25)}, transparent 65%), linear-gradient(160deg, ${c}, ${hexMix(c,'#000000',0.7)})`;}
+function setBg(id,color){
+  const th=THEMES.find(t=>t.id===id);const bg=id==='own'?ownBg(color):(th||THEMES[0]).bg;
+  document.documentElement.style.setProperty('--bg',bg);store.set('bg',{id,color});
+  document.querySelectorAll('.th').forEach(el=>el.classList.toggle('on',el.dataset.id===id));
+}
+$('themes').innerHTML=THEMES.map(t=>`<button class="th" data-id="${t.id}" style="background:${t.bg}"><span>${t.n}</span></button>`).join('');
+$('themes').onclick=ev=>{const b=ev.target.closest('.th');if(b)setBg(b.dataset.id);};
+$('ownColor').oninput=e=>setBg('own',e.target.value);
+$('bgBtn').onclick=()=>$('ov').classList.add('show');
+$('ovClose').onclick=()=>$('ov').classList.remove('show');
+$('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.remove('show');};
+{const b=store.get('bg',{id:'night'});if(b.color)$('ownColor').value=b.color;setBg(b.id,b.color);}
+
+// ===================== Анімація =====================
+let vPhase=0,lastT=performance.now(),dispRpm=0;
+function frame(now){
+  const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
+  const rpm=playing?st.rpm:0;dispRpm+=(rpm-dispRpm)*Math.min(1,dt*12);
+  const nd=$('needle');if(nd){nd.setAttribute('transform',`rotate(${rpmAng(dispRpm)} 100 100)`);
+    $('tRpm').textContent=Math.round(dispRpm/10)*10;$('tArc').setAttribute('d',arcP(100,100,84,A0,Math.max(A0+0.1,rpmAng(dispRpm))));
+    $('tLim').setAttribute('opacity',playing&&st.lim?1:0);}
+  const b=playing&&variant!=='na'?(variant==='turbo'?st.boost:Math.min(1,0.15+0.85*st.rpm/cur.red)):0;
+  $('boostBar').style.width=(b*100).toFixed(1)+'%';
+  if(cur.gb)$('spd').textContent=(gear<0&&st.v>0.5?'−':'')+Math.round(playing?st.v||0:0)+' км/год';
+  $('boostTxt').textContent=variant==='na'?'немає':(variant==='turbo'?(b*1.4).toFixed(2)+' бар':(b*0.8).toFixed(2)+' бар');
+  // сповільнена анімація порядку роботи: ~1 цикл за 1.3 с на холостих
+  if(playing){const r=st.rpm/cur.red;vPhase=(vPhase+dt*cur.cycle*(0.75+1.6*r))%cur.cycle;}
+  const span=Math.min(cur.cycle/cur.fire.length*1.4,260);
+  for(const c of cyls){let d=((vPhase-c.ang)%cur.cycle+cur.cycle)%cur.cycle;const gl=playing&&d<span?1-d/span:0;c.fl.style.opacity=(gl*gl).toFixed(3);}
+  const prop=document.getElementById('prop');if(prop)prop.setAttribute('transform',`translate(200 100) rotate(${(vPhase*2)%360})`);
+  for(let n=1;n<=2;n++){const ro=document.getElementById('rotor'+n);if(ro){const th=(vPhase+(n-1)*180)*Math.PI/180,cx=n===1?118:282;
+    ro.setAttribute('transform',`translate(${(cx+7*Math.sin(th)).toFixed(1)} ${(103-7*Math.cos(th)).toFixed(1)}) rotate(${((vPhase+(n-1)*180)/3).toFixed(1)})`);}}
+  requestAnimationFrame(frame);
+}
+
+// ===================== Старт =====================
+renderList();selectEngine(cur);updVol();requestAnimationFrame(frame);
+// для перевірки
+window.__motors={ENGINES,audio,startTimer,cancelTimer,play,stop,selectEngine,setGas,get playing(){return playing},get st(){return st},get variant(){return variant},set variant(v){variant=v;sendCtl();updVariantUI();}};
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})});</script>
+</body>
+</html>
